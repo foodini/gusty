@@ -94,6 +94,7 @@ class Renderer(object):
     # taking max of temp and min of dewpoint.
     min_temp = min(filter(lambda t: t>0.5, self.sc_dewpoints))
     max_temp = max(self.sc_temperatures)
+    max_wind_speed = max(self.sc_speeds)
 
     # I don't want to show an entire graph range of, say 30 degrees to 100 degrees. It compacts
     # the temp and dewpoint lines into nearly flat, frequently coincident lines. However, I want
@@ -203,7 +204,7 @@ class Renderer(object):
 
       yaxis = dict(
         title = dict(text='Speed(mph)', font=dict(color='#cbd5e1')),
-        range = [0, 40],
+        range = [0, max(max_wind_speed, 35)],
         gridcolor = '#1e293b',
         tickfont = dict(color='#94a3b8'),
       ),
@@ -505,8 +506,14 @@ class Renderer(object):
           else:
             timestamp, wind_speed, wind_dir = fields
             temp, humidity, dewpoint, inHg_absolute = (0.0, 0.0, 0.0, 0.0)
-            
+
           if float(timestamp) > now - 8*3600:
+            if temp == 'None':
+              temp = 0.0
+            if humidity == 'None':
+              humidity = 0.0
+            if dewpoint == 'None':
+              dewpoint = 0.0
             datapoint_dict = dict(
               timestamp =     float(timestamp),
               wind_speed =    float(wind_speed),
