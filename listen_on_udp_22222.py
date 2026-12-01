@@ -12,6 +12,7 @@ import time
 #         data every hour or so.
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+log = open('/home/flyfunston/gusty/listener.out', 'w')
 
 # listen on the socket we're about to bind, but don't claim the port
 # exclusively, allowing other processes to use it, as well.
@@ -39,8 +40,8 @@ last_inHg_absolute = 29.92
 # By listening on UDP, I HOPE that I get a 1-to-1 of source data to logged
 # data. 
 while True:
+  log.flush()
   data, addr = sock.recvfrom(1024*16)
-  print(addr, flush=True)
   weather_json = data.decode('utf-8', errors='ignore')
   weather = json.loads(weather_json)
 
@@ -48,25 +49,29 @@ while True:
 
   if not last_davis_response or now - davis_http_frequency > last_davis_http_timestamp:
     try:
-      print('  updating temp, humidity, pressure via http...', flush=True)
+      log.write('\nupdating temp, humidity, pressure via http...\n')
       response = requests.get(f'http://{addr[0]}/v1/current_conditions', timeout=2.0)
       if response.status_code == 200:
         last_davis_response = [None] * 3
         for conditions in response.json()['data']['conditions']:
           if conditions['data_structure_type'] == 1:
+            log.write(f'{conditions}\n')
             last_davis_response[conditions['txid']] = conditions
           elif conditions['data_structure_type'] == 3:
+            log.write(f'{conditions}\n')
             last_inHg_absolute = conditions['bar_absolute']
       last_davis_http_timestamp = now
     except Exception as e:
-      print('  http exception', e, flush=True)
+      log.write(f'  http exception {e}\n')
     finally:
-      print('  done', flush=True)
+      log.write('  done\n')
       pass
 
+  log.write(f'\nreceived udp update from {addr}\n')
   for sample in weather['conditions']:
     txid = sample['txid']
-
+    log.write(f'{instrument_names[txid]}\n')
+    log.write(f'{sample}\n')
     data_buff = (f'{now:.2f} {sample["wind_speed_last"]:5.2f} '
                  f'{sample["wind_dir_last"]}')
     if last_davis_response:
