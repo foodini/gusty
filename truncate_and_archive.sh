@@ -14,4 +14,5 @@ mv /tmp/conditions_windsock.txt $gusty_dir
 cp $gusty_dir/conditions_windsock.txt $gusty_dir/archive/$today'_windsock.txt'
 
 /usr/bin/tail -34560 $gusty_dir/conditions_clubhouse.txt > /tmp/conditions_clubhouse.txt
-mv /tmp/conditions_clubhouse.txt $gusty_dir/archive/$today'_clubhouse.txt'
+mv /tmp/conditions_clubhouse.txt $gusty_dir
+cp $gusty_dir/conditions_clubhouse.txt $gusty_dir/archive/$today'_clubhouse.txt'
